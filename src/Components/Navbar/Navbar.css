@@ -1,0 +1,203 @@
+.navbar {
+    height: 70px;
+    padding: 0 7%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background-color: white;
+}
+
+
+/* 
+   NESTORA LOGO
+ */
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    cursor: pointer;
+    text-decoration: none;
+}
+
+
+/* Abstract N Logo */
+
+.nestora-mark {
+    width: 34px;
+    height: 34px;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: #29222f;
+
+    overflow: hidden;
+
+    transition: 0.3s ease;
+}
+
+
+/* Left curved shape */
+
+.mark-left {
+    position: absolute;
+
+    width: 10px;
+    height: 24px;
+
+    left: 9px;
+    top: 5px;
+
+    border-radius: 7px 2px 7px 2px;
+
+    background: #d8a936;
+
+    transform: skewY(-25deg);
+}
+
+
+/* Right curved shape */
+
+.mark-right {
+    position: absolute;
+
+    width: 10px;
+    height: 24px;
+
+    right: 9px;
+    top: 5px;
+
+    border-radius: 2px 7px 2px 7px;
+
+    background: #8064d8;
+
+    transform: skewY(25deg);
+}
+
+
+/* Small center connection */
+
+.nestora-mark::after {
+    content: "";
+
+    position: absolute;
+
+    width: 8px;
+    height: 8px;
+
+    background: white;
+
+    border-radius: 50%;
+
+    left: 13px;
+    top: 13px;
+
+    opacity: 0.9;
+}
+
+
+/* Logo text */
+
+.logo-text {
+    font-family: Georgia, "Times New Roman", serif;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    color: #27232a;
+
+    letter-spacing: -0.6px;
+}
+
+
+/* Logo Hover */
+
+.logo:hover .nestora-mark {
+    transform: rotate(-4deg) scale(1.05);
+
+    box-shadow:
+        0 6px 18px rgba(128, 100, 216, 0.25);
+}
+
+
+/* 
+   NAVIGATION LINKS*/
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+}
+
+.nav-links a:hover {
+    color: #6242d6;
+}
+
+
+/* 
+   NAVIGATION BUTTONS
+ */
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+
+.get-started {
+    padding: 10px 20px;
+
+    border-radius: 20px;
+
+    cursor: pointer;
+
+    background: #6242d6;
+    color: white;
+
+    border: none;
+
+    text-decoration: none;
+
+    display: inline-block;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    padding: 18px 50px;
+}
+
+/* LOGO */
+.logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+/* NAVIGATION LINKS */
+.nav-links {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+}
+
+.nav-links a {
+    text-decoration: none;
+}
