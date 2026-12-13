@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
+    "server":"node server.js"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
