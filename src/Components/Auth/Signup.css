@@ -1,0 +1,248 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+.auth-page {
+  min-height: 100vh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  background: #2e2614;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* FORM SECTION */
+
+.auth-card {
+  width: 100%;
+  min-height: 100vh;
+  padding: 45px clamp(25px, 5vw, 75px);
+  background: #faf7f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+  animation: cardAppear 0.6s ease;
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* NESTORA LOGO */
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.auth-nestora-mark {
+  width: 64px;
+  height: 64px;
+  background: #302337;
+  border-radius: 12px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.auth-mark-door {
+  position: absolute;
+  width: 17px;
+  height: 37px;
+  left: 19px;
+  top: 13px;
+  background: #d9b66d;
+  border-radius: 8px 3px 3px 8px;
+  transform: skewY(-12deg);
+}
+
+.auth-mark-orb {
+  position: absolute;
+  width: 19px;
+  height: 23px;
+  left: 30px;
+  top: 20px;
+  background: #c9b5dc;
+  border-radius: 50%;
+}
+
+.auth-logo-text {
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: bold;
+  color: #302337;
+}
+
+/* HEADING */
+
+.auth-card h1 {
+  font-size: 31px;
+  color: #29213d;
+  margin: 0 0 9px;
+  font-weight: 700;
+}
+
+.auth-subtitle {
+  color: #89829b;
+  font-size: 14px;
+  margin: 0 0 25px;
+  line-height: 1.6;
+}
+
+/* FORM */
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-card label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #39304d;
+  margin-top: 5px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e5def4;
+  border-radius: 10px;
+  background: #fffefa;
+  color: #302747;
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s ease;
+}
+
+.auth-card input::placeholder {
+  color: #aaa2b8;
+}
+
+.auth-card input:focus {
+  border-color: #8064d8;
+  box-shadow: 0 0 0 3px rgba(128, 100, 216, 0.1);
+}
+
+/* BUTTON */
+
+.auth-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8064d8, #6741e5);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.auth-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(103, 65, 229, 0.25);
+}
+
+/* ERROR */
+
+.auth-error {
+  color: #d93654;
+  background: #fff0f2;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+/* LOGIN / SIGNUP LINK */
+
+.auth-switch {
+  margin-top: 22px;
+  font-size: 14px;
+  color: #89829b;
+}
+
+.auth-switch a {
+  color: #704bd1;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+/* IMAGE SECTION */
+
+.auth-image-section {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #eee5d9;
+}
+
+.auth-image-section img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* MOBILE */
+
+@media (max-width: 850px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-image-section {
+    height: 300px;
+    grid-row: 1;
+  }
+
+  .auth-card {
+    min-height: auto;
+    padding: 40px 25px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-card h1 {
+    font-size: 26px;
+  }
+
+  .auth-logo-text {
+    font-size: 34px;
+  }
+
+  .auth-nestora-mark {
+    width: 55px;
+    height: 55px;
+  }
+}
