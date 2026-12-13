@@ -201,3 +201,39 @@
 .nav-links a {
     text-decoration: none;
 }
+.logout-btn {
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+
+    background: #222;
+    color: white;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.logout-btn:hover {
+    background: #6d547b;
+    transform: translateY(-2px);
+}.logout-btn {
+    margin-left: auto;
+    margin-right: 25px;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 25px;
+    background: #d8c5ed;
+    color: #4b3563;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.logout-btn:hover {
+    background: #c5a9e3;
+    transform: translateY(-2px);
+}

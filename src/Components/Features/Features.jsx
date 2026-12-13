@@ -1,286 +1,187 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../AuthContext";
 import Premiumpage from "../Premium Page/Premiumpage";
 import "./Features.css";
 
 const Features = () => {
 
-  const navigate = useNavigate();
+  const { isPremium, upgradePremium } = useAuth();
 
-  // Premium popup
   const [showPremium, setShowPremium] = useState(false);
+  const [activeFeature, setActiveFeature] = useState(null);
+  const [prompt, setPrompt] = useState("");
+  const [reply, setReply] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  
-  const [isPremium, setIsPremium] = useState(
-    localStorage.getItem("isPremium") === "true"
-  );
+  // FEATURE DETAILS
+  const features = [
+    {
+      id: "design",
+      title: "AI Design Assistant",
+      icon: "✨",
+      image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80",
+      description: "Get personalized interior design ideas and recommendations.",
+      placeholder: "Describe your dream interior..."
+    },
+    {
+      id: "budget",
+      title: "Smart Budget Planner",
+      icon: "💰",
+      image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=80",
+      description: "Plan expenses and get affordable furniture recommendations.",
+      placeholder: "Describe your budget and requirements..."
+    },
+    {
+      id: "colour",
+      title: "AI Colour Suggestions",
+      icon: "🎨",
+      image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
+      description: "Discover beautiful personalized colour combinations.",
+      placeholder: "Describe your room and colour preferences..."
+    }
+  ];
 
-
-  
-  // OPEN PREMIUM POPUP
-  
-
-  const openPremium = () => {
-    setShowPremium(true);
-  };
-
-
-  
-  // CLOSE PREMIUM POPUP
-  
-
-  const closePremium = () => {
-    setShowPremium(false);
-  };
-
-
-  // AFTER PREMIUM PURCHASE
-  
-
-  const handlePremiumSuccess = () => {
-
-    // Save Premium status
-    localStorage.setItem("isPremium", "true");
-
-    // Update UI immediately
-    setIsPremium(true);
-
-    // Close popup
-    setShowPremium(false);
-  };
-
-
-  
   // OPEN FEATURE
-  
+  const openFeature = (id) => {
 
-  const handleFeatureClick = (feature) => {
-
-    // If user is not Premium,
-    // show Premium popup
     if (!isPremium) {
       setShowPremium(true);
       return;
     }
 
+    setActiveFeature(id);
+    setPrompt("");
+    setReply("");
+    setError("");
+  };
 
-    // Premium user can access features
+  // CLOSE AI
+  const closeAI = () => {
+    setActiveFeature(null);
+    setPrompt("");
+    setReply("");
+    setError("");
+  };
 
-    if (feature === "design") {
-      navigate("/ai-design-assistant");
+  // GENERATE AI RESPONSE
+  const generateAIResponse = async () => {
+
+    if (!prompt.trim()) {
+      setError("Please enter your requirements.");
+      return;
     }
 
-    if (feature === "budget") {
-      navigate("/smart-budget-planner");
-    }
+    setLoading(true);
+    setReply("");
+    setError("");
 
-    if (feature === "color") {
-      navigate("/ai-colour-suggestions");
+    try {
+
+      const instructions = {
+        design: "Act as an interior designer. Suggest designs, furniture, layouts, lighting and decorations.",
+        budget: "Act as a budget planner. Provide estimated expenses, cost breakdown and money-saving tips.",
+        colour: "Act as a colour expert. Suggest colour combinations for walls, furniture and decorations."
+      };
+
+      const response = await fetch(
+        "http://localhost:5000/api/ai/assistant",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            prompt: `${instructions[activeFeature]}
+
+            Follow the user's preferences without restricting
+            room types, styles or budgets.
+
+            User requirements: ${prompt}`,
+            feature: activeFeature
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "AI service failed.");
+      }
+
+      setReply(data.reply);
+
+    } catch (err) {
+
+      console.error(err);
+      setError(err.message || "Something went wrong.");
+
+    } finally {
+      setLoading(false);
     }
   };
 
+  const selectedFeature = features.find(
+    (feature) => feature.id === activeFeature
+  );
 
   return (
     <>
       <section className="features-page">
 
-        {/* 
-            HEADER
-         */}
-
+        {/* HEADER */}
         <div className="features-header">
-
-          <span className="features-tag">
-            ✦ NESTORA PREMIUM
-          </span>
-
-          <h1>
-            Design Smarter with AI
-          </h1>
-
+          <span className="features-tag">✦ NESTORA PREMIUM</span>
+          <h1>Design Smarter with AI</h1>
           <p>
-            Powerful AI tools to help you plan,
-            personalize and create your perfect space.
+            Powerful AI tools to help you create your perfect space.
           </p>
-
         </div>
 
-
-        {/* 
-            FEATURE CARDS
-         */}
-
+        {/* FEATURE CARDS */}
         <div className="features-container">
 
+          {features.map((feature) => (
+            <div
+              className="feature-card"
+              key={feature.id}
+              style={{ backgroundImage: `url('${feature.image}')` }}
+            >
 
-          {/* 
-              AI DESIGN ASSISTANT
-          */}
+              <div className="feature-overlay"></div>
 
-          <div
-            className="feature-card"
-            style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80')"
-            }}
-          >
+              <div className="feature-content">
 
-            <div className="feature-overlay"></div>
+                <div className="feature-icon">{feature.icon}</div>
 
-            <div className="feature-content">
+                <h2>{feature.title}</h2>
+                <p>{feature.description}</p>
 
-              <div className="feature-icon">
-                ✨
-              </div>
+                <span className="premium-label">✦ PREMIUM</span>
 
-              <h2>
-                AI Design Assistant
-              </h2>
-
-              <p>
-                Get personalized interior design ideas,
-                layouts and recommendations based on
-                your room and style.
-              </p>
-
-              <span className="premium-label">
-                ✦ PREMIUM
-              </span>
-
-              {isPremium && (
                 <button
                   className="feature-open-btn"
-                  onClick={() =>
-                    handleFeatureClick("design")
-                  }
+                  onClick={() => openFeature(feature.id)}
                 >
-                  Open Feature
+                  {isPremium ? "Open Feature" : "🔒 Unlock Feature"}
                 </button>
-              )}
 
-            </div>
-
-          </div>
-
-
-          {/* 
-              SMART BUDGET PLANNER
-           */}
-
-          <div
-            className="feature-card"
-            style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=80')"
-            }}
-          >
-
-            <div className="feature-overlay"></div>
-
-            <div className="feature-content">
-
-              <div className="feature-icon">
-                💰
               </div>
-
-              <h2>
-                Smart Budget Planner
-              </h2>
-
-              <p>
-                Plan your interior budget, estimate
-                expenses and keep track of your
-                furniture and decoration costs.
-              </p>
-
-              <span className="premium-label">
-                ✦ PREMIUM
-              </span>
-
-              {isPremium && (
-                <button
-                  className="feature-open-btn"
-                  onClick={() =>
-                    handleFeatureClick("budget")
-                  }
-                >
-                  Open Feature
-                </button>
-              )}
-
             </div>
-
-          </div>
-
-
-          {/* 
-              AI COLOUR SUGGESTIONS
-          */}
-
-          <div
-            className="feature-card"
-            style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80')"
-            }}
-          >
-
-            <div className="feature-overlay"></div>
-
-            <div className="feature-content">
-
-              <div className="feature-icon">
-                🎨
-              </div>
-
-              <h2>
-                AI Colour Suggestions
-              </h2>
-
-              <p>
-                Discover beautiful colour combinations
-                that match your room, furniture and
-                preferred interior style.
-              </p>
-
-              <span className="premium-label">
-                ✦ PREMIUM
-              </span>
-
-              {isPremium && (
-                <button
-                  className="feature-open-btn"
-                  onClick={() =>
-                    handleFeatureClick("color")
-                  }
-                >
-                  Open Feature
-                </button>
-              )}
-
-            </div>
-
-          </div>
+          ))}
 
         </div>
 
-
-        {/* 
-            ONE PREMIUM BUTTON
-         */}
-
+        {/* PREMIUM SECTION */}
         <div className="premium-action">
 
           {!isPremium ? (
             <>
-              <p>
-                Unlock all three AI-powered design tools
-                with Nestora Premium.
-              </p>
+              <p>Unlock all three AI-powered design tools.</p>
 
               <button
                 className="main-premium-btn"
-                onClick={openPremium}
+                onClick={() => setShowPremium(true)}
               >
                 ✦ Unlock Nestora Premium
               </button>
@@ -291,25 +192,100 @@ const Features = () => {
                 ✓ Nestora Premium Active
               </div>
 
-              <p>
-                All AI-powered design tools are now unlocked.
-              </p>
+              <p>All AI tools are unlocked!</p>
             </>
           )}
 
         </div>
 
+        {/* FLOATING AI BUTTON */}
+        <button
+          className="floating-ai-btn"
+          onClick={() =>
+            activeFeature ? closeAI() : openFeature("design")
+          }
+        >
+          ✨ {activeFeature ? "Close Assistant" : "Ask Nestora AI"}
+        </button>
+
+        {/* AI PANEL */}
+        {activeFeature && selectedFeature && (
+
+          <div className="ai-assistant-container">
+
+            <button className="ai-close-btn" onClick={closeAI}>
+              ✕
+            </button>
+
+            <div className="ai-assistant-header">
+
+              <span className="ai-main-icon">
+                {selectedFeature.icon}
+              </span>
+
+              <h2>{selectedFeature.title}</h2>
+              <p>{selectedFeature.description}</p>
+
+            </div>
+
+            {/* USER INPUT */}
+            <div className="ai-input-area">
+
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder={selectedFeature.placeholder}
+                rows="5"
+              />
+
+              <button
+                className="ai-generate-btn"
+                onClick={generateAIResponse}
+                disabled={loading}
+              >
+                {loading
+                  ? "Generating..."
+                  : "✨ Generate with Nestora AI"}
+              </button>
+
+            </div>
+
+            {/* ERROR */}
+            {error && (
+              <div className="ai-error">{error}</div>
+            )}
+
+            {/* RESPONSE */}
+            {reply && (
+              <div className="ai-response">
+
+                <h3>✨ Nestora AI Recommendations</h3>
+
+                <div className="ai-response-text">
+                  {reply}
+                </div>
+
+              </div>
+            )}
+
+          </div>
+        )}
+
       </section>
 
-
-      {/* 
-          PREMIUM POPUP
-     */}
-
+      {/* PREMIUM POPUP */}
       <Premiumpage
         isVisible={showPremium}
-        onClose={closePremium}
-        onUpgrade={handlePremiumSuccess}
+        onClose={() => setShowPremium(false)}
+        onUpgrade={() => {
+
+          upgradePremium();
+
+          setShowPremium(false);
+
+          alert("🎉 Welcome to Nestora Premium!");
+
+        }}
       />
 
     </>

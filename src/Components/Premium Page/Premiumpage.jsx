@@ -10,16 +10,18 @@ const Premiumpage = ({ isVisible, onClose,onUpgrade }) => {
 
 
   const handleUpgrade = () => {
+  const confirmed = window.confirm(
+    `DEMO PAYMENT\n\n` +
+    `Plan: ${isAnnual ? "Annual" : "Monthly"}\n` +
+    `Amount: ₹${isAnnual ? "4999" : "499"}\n\n` +
+    `This is a simulated payment. No real money will be deducted.\n\n` +
+    `Click OK to complete demo purchase.`
+  );
 
-    // Save Premium status
-    localStorage.setItem("isPremium", "true");
-
-    // Close popup
-    onClose();
-
-    // Demo success message
-    alert("🎉 Premium activated successfully!");
-  };
+  if (confirmed) {
+    onUpgrade();
+  }
+};
 
 
 
@@ -172,16 +174,9 @@ const Premiumpage = ({ isVisible, onClose,onUpgrade }) => {
           {/* 
               UPGRADE BUTTON
          */}
-
-          <button
+<button
   className="popup-cta-btn"
-  onClick={() => {
-    localStorage.setItem("isPremium", "true");
-
-    if (onUpgrade) {
-      onUpgrade();
-    }
-  }}
+  onClick={handleUpgrade}
 >
   Upgrade Now
 </button>

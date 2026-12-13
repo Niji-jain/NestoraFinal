@@ -53,6 +53,24 @@ const furniture = {
   ]
 };
 
+// Sample dimensions in feet: [length, breadth]
+const furnitureDimensions = {
+  "Bed": [6.5, 5], "Wardrobe": [6, 2], "Bedside Table": [2, 1.5],
+  "Dresser": [4, 2], "Study Table": [4, 2], "Chair": [2, 2],
+  "Bookshelf": [3, 1], "Nightstand Lamp": [1, 1],
+  "Sofa": [7, 3], "Coffee Table": [4, 2], "TV Unit": [5, 1.5],
+  "Armchair": [3, 3], "Side Table": [2, 2], "Floor Lamp": [1, 1],
+  "Ottoman": [2, 2], "Kitchen Island": [6, 3], "Base Cabinet": [4, 2],
+  "Wall Cabinet": [3, 1], "Pantry Unit": [2, 2], "Bar Stool": [1.5, 1.5],
+  "Kitchen Trolley": [3, 1.5], "Microwave Stand": [2, 1.5],
+  "Breakfast Counter": [5, 2], "Work Desk": [4, 2], "Office Chair": [2, 2],
+  "Filing Cabinet": [2, 2], "Storage Unit": [3, 2], "Meeting Table": [6, 3],
+  "Visitor Chair": [2, 2], "Desk Side Table": [2, 1.5],
+  "Vanity Unit": [4, 2], "Under-Sink Cabinet": [3, 2],
+  "Mirror Cabinet": [3, 1], "Linen Rack": [2, 1.5],
+  "Laundry Hamper": [1.5, 1.5], "Bathroom Stool": [1.5, 1.5]
+};
+
 const colors = ["#f7f1e8", "#e8d6bd", "#d7d8d5", "#cbd7c3", "#c9d8e5"];
 const floors = ["Wood", "Marble", "Tiles", "Carpet"];
 
@@ -77,6 +95,7 @@ function parseBudget(value) {
   if (!match) return null;
 
   const last = match[match.length - 1];
+
   return parseFloat(last) *
     (last.endsWith("l") ? 100000 : last.endsWith("k") ? 1000 : 1);
 }
@@ -116,7 +135,6 @@ export default function RoomDesigner() {
     localStorage.setItem("nestoraSavedDesigns", JSON.stringify(saved));
   }, [saved]);
 
-  // Use the preferences selected by the user.
   const budgetText = preferences?.budget || "Not selected";
   const budget = parseBudget(budgetText);
 
@@ -135,31 +153,85 @@ export default function RoomDesigner() {
       : b.price - a.price);
 
   function addItem(item) {
+    const existing = placed.find(f => f.name === item.name);
+
+    if (existing) {
+      setCart(old => old.map(f =>
+        f.name === item.name ? { ...f, qty: f.qty + 1 } : f
+      ));
+      setSelected(existing.id);
+      return;
+    }
+
+    const [itemLength, itemBreadth] =
+      furnitureDimensions[item.name] || [3, 2];
+
+    if (itemLength > width || itemBreadth > length) {
+      setToast(`${item.name} does not fit in this room. Increase room dimensions first.`);
+      setTimeout(() => setToast(""), 3000);
+      return;
+    }
+
     setCart(old => {
       const found = old.find(f => f.name === item.name);
+
       return found
         ? old.map(f => f.name === item.name ? { ...f, qty: f.qty + 1 } : f)
         : [...old, { ...item, qty: 1 }];
     });
 
-    const existing = placed.find(f => f.name === item.name);
-    if (existing) {
-      setSelected(existing.id);
-      return;
-    }
-
     const id = Date.now();
+    const w = (itemLength / width) * 100;
+    const h = (itemBreadth / length) * 100;
 
     setPlaced(old => [...old, {
-      ...item, id, x: 10, y: 10 + old.length * 5,
-      w: 25, h: 25, angle: 0
+      ...item,
+      id,
+      itemLength,
+      itemBreadth,
+      x: Math.min(5, 100 - w),
+      y: Math.min(5 + old.length * 3, 100 - h),
+      w,
+      h,
+      angle: 0
     }]);
 
     setSelected(id);
   }
 
   function updateItem(id, changes) {
-    setPlaced(old => old.map(f => f.id === id ? { ...f, ...changes } : f));
+    setPlaced(old => old.map(f =>
+      f.id === id ? { ...f, ...changes } : f
+    ));
+  }
+
+  function updateDimensions(id, key, value) {
+    const dimension = Math.max(0.5, Number(value) || 0.5);
+
+    setPlaced(old => old.map(item => {
+      if (item.id !== id) return item;
+
+      const itemLength = key === "itemLength"
+        ? Math.min(dimension, width)
+        : item.itemLength;
+
+      const itemBreadth = key === "itemBreadth"
+        ? Math.min(dimension, length)
+        : item.itemBreadth;
+
+      const w = (itemLength / width) * 100;
+      const h = (itemBreadth / length) * 100;
+
+      return {
+        ...item,
+        itemLength,
+        itemBreadth,
+        w,
+        h,
+        x: Math.min(item.x, 100 - w),
+        y: Math.min(item.y, 100 - h)
+      };
+    }));
   }
 
   function startAction(e, item, type, corner = "") {
@@ -171,10 +243,17 @@ export default function RoomDesigner() {
     }
 
     setSelected(item.id);
+
     setAction({
-      type, corner, id: item.id,
-      startX: e.clientX, startY: e.clientY,
-      x: item.x, y: item.y, w: item.w, h: item.h
+      type,
+      corner,
+      id: item.id,
+      startX: e.clientX,
+      startY: e.clientY,
+      x: item.x,
+      y: item.y,
+      w: item.w,
+      h: item.h
     });
   }
 
@@ -182,6 +261,7 @@ export default function RoomDesigner() {
     if (!action) return;
 
     const box = e.currentTarget.getBoundingClientRect();
+
     const dx = (e.clientX - action.startX) / box.width * 100;
     const dy = (e.clientY - action.startY) / box.height * 100;
 
@@ -196,8 +276,13 @@ export default function RoomDesigner() {
       let { x, y, w, h } = action;
       const c = action.corner;
 
-      if (c.includes("r")) w = Math.max(10, Math.min(100 - x, action.w + dx));
-      if (c.includes("b")) h = Math.max(10, Math.min(100 - y, action.h + dy));
+      if (c.includes("r")) {
+        w = Math.max(10, Math.min(100 - x, action.w + dx));
+      }
+
+      if (c.includes("b")) {
+        h = Math.max(10, Math.min(100 - y, action.h + dy));
+      }
 
       if (c.includes("l")) {
         w = Math.max(10, Math.min(action.w - dx, action.x + action.w));
@@ -209,7 +294,14 @@ export default function RoomDesigner() {
         y = action.y + action.h - h;
       }
 
-      updateItem(action.id, { x, y, w, h });
+      updateItem(action.id, {
+        x,
+        y,
+        w,
+        h,
+        itemLength: Number((w / 100 * width).toFixed(1)),
+        itemBreadth: Number((h / 100 * length).toFixed(1))
+      });
     }
   }
 
@@ -226,6 +318,7 @@ export default function RoomDesigner() {
         ? saved.find(d => d.id === editingId)?.name || ""
         : ""
     );
+
     setShowModal(true);
   }
 
@@ -237,22 +330,36 @@ export default function RoomDesigner() {
     }
 
     const design = {
-      name: designName.trim(), room, width, length, height,
-      wall, floor, painting, placed, cart
+      name: designName.trim(),
+      room,
+      width,
+      length,
+      height,
+      wall,
+      floor,
+      painting,
+      placed,
+      cart
     };
 
     if (editingId !== null) {
       setSaved(old => old.map(d =>
         d.id === editingId ? { ...d, ...design } : d
       ));
+
       setToast("✨ Design updated successfully!");
     } else {
-      setSaved(old => [...old, { id: Date.now(), ...design }]);
+      setSaved(old => [...old, {
+        id: Date.now(),
+        ...design
+      }]);
+
       setToast("✨ Design saved successfully!");
     }
 
     setEditingId(null);
     setShowModal(false);
+
     setTimeout(() => setToast(""), 3000);
   }
 
@@ -271,7 +378,6 @@ export default function RoomDesigner() {
     setEditingId(d.id);
   }
 
-  // Changes the floor appearance when the flooring selection changes.
   const floorStyle = {
     background: {
       Wood: "repeating-linear-gradient(0deg, #c9a77f 0px, #c9a77f 38px, #b99368 39px, #b99368 41px)",
@@ -284,6 +390,7 @@ export default function RoomDesigner() {
 
   return (
     <div className="designer-page">
+
       <header className="designer-header">
         <div className="designer-logo">
           <span className="nestora-mark">
@@ -298,7 +405,9 @@ export default function RoomDesigner() {
           <p>Create a room that feels like you.</p>
         </div>
 
-        <button className="save-button" onClick={saveDesign}>Save Design</button>
+        <button className="save-button" onClick={saveDesign}>
+          Save Design
+        </button>
       </header>
 
       {showModal && (
@@ -306,10 +415,17 @@ export default function RoomDesigner() {
           if (e.target === e.currentTarget) setShowModal(false);
         }}>
           <div className="save-modal">
-            <button className="modal-close" onClick={() => setShowModal(false)}>×</button>
+            <button className="modal-close"
+              onClick={() => setShowModal(false)}>×</button>
+
             <div className="modal-icon">✦</div>
-            <h2>{editingId !== null ? "Update Your Design" : "Save Your Design"}</h2>
+
+            <h2>
+              {editingId !== null ? "Update Your Design" : "Save Your Design"}
+            </h2>
+
             <p>Give your beautiful space a name.</p>
+
             <input
               autoFocus
               type="text"
@@ -321,6 +437,7 @@ export default function RoomDesigner() {
                 if (e.key === "Escape") setShowModal(false);
               }}
             />
+
             <button className="modal-save-btn" onClick={confirmSave}>
               {editingId !== null ? "Update Design" : "Save Design"}
             </button>
@@ -328,53 +445,97 @@ export default function RoomDesigner() {
         </div>
       )}
 
-      {toast && <div className="nestora-toast"><span>✦</span>{toast}</div>}
+      {toast && (
+        <div className="nestora-toast">
+          <span>✦</span>{toast}
+        </div>
+      )}
 
       <div className="designer-layout">
+
         {/* LEFT PANEL */}
         <aside className="left-panel">
           <h3>Room Settings</h3>
 
           <label>Room Type</label>
+
           <select value={room} onChange={e => {
             setRoom(e.target.value);
             setPlaced([]);
             setCart([]);
             setSelected(null);
           }}>
-            {Object.keys(furniture).map(r => <option key={r}>{r}</option>)}
+            {Object.keys(furniture).map(r => (
+              <option key={r}>{r}</option>
+            ))}
           </select>
 
           <label>Width (ft)</label>
-          <input type="number" min="6" max="40" value={width}
-            onChange={e => setWidth(Math.max(6, Math.min(40, +e.target.value || 6)))} />
+
+          <input
+            type="number"
+            min="6"
+            max="40"
+            value={width}
+            onChange={e => setWidth(
+              Math.max(6, Math.min(40, +e.target.value || 6))
+            )}
+          />
 
           <label>Length (ft)</label>
-          <input type="number" min="6" max="40" value={length}
-            onChange={e => setLength(Math.max(6, Math.min(40, +e.target.value || 6)))} />
+
+          <input
+            type="number"
+            min="6"
+            max="40"
+            value={length}
+            onChange={e => setLength(
+              Math.max(6, Math.min(40, +e.target.value || 6))
+            )}
+          />
 
           <label>Height (ft)</label>
-          <input type="number" min="6" max="20" value={height}
-            onChange={e => setHeight(Math.max(6, Math.min(20, +e.target.value || 6)))} />
+
+          <input
+            type="number"
+            min="6"
+            max="20"
+            value={height}
+            onChange={e => setHeight(
+              Math.max(6, Math.min(20, +e.target.value || 6))
+            )}
+          />
 
           <label>Wall Colour</label>
+
           <div className="color-options">
             {colors.map(c => (
-              <button key={c} className="color-option"
-                style={{ background: c, outline: wall === c ? "2px solid #6242d6" : "none" }}
-                onClick={() => setWall(c)} aria-label={`Choose wall colour ${c}`} />
+              <button
+                key={c}
+                className="color-option"
+                style={{
+                  background: c,
+                  outline: wall === c ? "2px solid #6242d6" : "none"
+                }}
+                onClick={() => setWall(c)}
+                aria-label={`Choose wall colour ${c}`}
+              />
             ))}
           </div>
 
           <label>Flooring</label>
+
           <select value={floor} onChange={e => setFloor(e.target.value)}>
             {floors.map(f => <option key={f}>{f}</option>)}
           </select>
 
           <label>Wall Painting</label>
+
           <select value={painting} onChange={e => setPainting(e.target.value)}>
             {Object.keys(paintingRates).map(p => (
-              <option key={p} value={p}>{p} — ₹{paintingRates[p]}/sq ft</option>
+              <option key={p} value={p}>
+                {p} — ₹{paintingRates[p]}/sq ft
+              </option>
             ))}
           </select>
 
@@ -387,115 +548,233 @@ export default function RoomDesigner() {
 
           <section className="saved-designs">
             <h4>My Saved Designs ({saved.length})</h4>
-            {saved.length === 0 ? <p>No saved designs yet.</p> :
+
+            {saved.length === 0 ? (
+              <p>No saved designs yet.</p>
+            ) : (
               saved.map(d => (
                 <div className="cart-item saved-item" key={d.id}>
                   <div>
                     <strong>{d.name}</strong>
                     <p>{d.room} · {d.width} × {d.length} ft</p>
                   </div>
+
                   <button onClick={() => loadDesign(d)}>Open</button>
+
                   <button onClick={() => {
                     setSaved(old => old.filter(s => s.id !== d.id));
-                    if (editingId === d.id) setEditingId(null);
-                  }} aria-label={`Delete ${d.name}`}>×</button>
+
+                    if (editingId === d.id) {
+                      setEditingId(null);
+                    }
+                  }} aria-label={`Delete ${d.name}`}>
+                    ×
+                  </button>
                 </div>
               ))
-            }
+            )}
           </section>
         </aside>
 
         {/* ROOM CANVAS */}
         <main className="canvas-area">
+
           <div className="canvas-header">
             <h2>Your 2D Room</h2>
             <span>{width} × {length} ft</span>
           </div>
 
-          <div className={`room-canvas floor-${floor.toLowerCase()}`}
-            style={{ "--wall-color": wall, aspectRatio: `${width}/${length}` }}>
+          <div
+            className={`room-canvas floor-${floor.toLowerCase()}`}
+            style={{
+              "--wall-color": wall,
+              aspectRatio: `${width}/${length}`
+            }}
+          >
             <div className="room-top-wall">WINDOW</div>
 
-            <div className="room-floor" style={floorStyle}
+            <div
+              className="room-floor"
+              style={floorStyle}
               onPointerMove={moveAction}
               onPointerUp={() => setAction(null)}
               onPointerCancel={() => setAction(null)}
               onPointerDown={e => {
-                if (e.target === e.currentTarget) setSelected(null);
-              }}>
+                if (e.target === e.currentTarget) {
+                  setSelected(null);
+                }
+              }}
+            >
               {placed.map(item => (
-                <div key={item.id}
-                  className={`placed-furniture ${selected === item.id ? "selected-furniture" : ""}`}
+                <div
+                  key={item.id}
+                  className={`placed-furniture ${
+                    selected === item.id ? "selected-furniture" : ""
+                  }`}
                   style={{
-                    left: `${item.x}%`, top: `${item.y}%`,
-                    width: `${item.w}%`, height: `${item.h}%`,
+                    left: `${item.x}%`,
+                    top: `${item.y}%`,
+                    width: `${item.w}%`,
+                    height: `${item.h}%`,
                     transform: `rotate(${item.angle}deg)`
                   }}
                   onPointerDown={e => {
-                    if (e.target !== e.currentTarget &&
-                      !e.target.classList.contains("furniture-image") &&
-                      !e.target.classList.contains("furniture-name")) return;
+                    if (
+                      e.target !== e.currentTarget &&
+                      !e.target.closest(".blueprint-furniture")
+                    ) return;
+
                     startAction(e, item, "move");
-                  }}>
-                  <img className="furniture-image" src={item.image} alt={item.name} draggable="false" />
-                  <small className="furniture-name">{item.name}</small>
+                  }}
+                >
+                  <div className="blueprint-furniture">
+                    <strong>{item.name}</strong>
 
-                  {selected === item.id && <>
-                    <button className="furniture-action rotate-action"
-                      onPointerDown={e => e.stopPropagation()}
-                      onClick={e => {
-                        e.stopPropagation();
-                        updateItem(item.id, { angle: (item.angle + 15) % 360 });
-                      }}>↻</button>
+                    <span>
+                      {item.itemLength} × {item.itemBreadth} ft
+                    </span>
 
-                    <button className="furniture-action delete-action"
-                      onPointerDown={e => e.stopPropagation()}
-                      onClick={e => {
-                        e.stopPropagation();
-                        removeItem(item.name);
-                      }}>×</button>
+                    <div className="dimension-line">
+                      ↔ {item.itemLength} ft
+                    </div>
+                  </div>
 
-                    {["tl", "tr", "bl", "br"].map(c => (
-                      <button key={c} className={`resize-handle handle-${c}`}
-                        onPointerDown={e => startAction(e, item, "resize", c)}
-                        aria-label={`Resize ${item.name} ${c}`}>↔</button>
-                    ))}
-                  </>}
+                  {selected === item.id && (
+                    <>
+                      <button
+                        className="furniture-action rotate-action"
+                        onPointerDown={e => e.stopPropagation()}
+                        onClick={e => {
+                          e.stopPropagation();
+
+                          updateItem(item.id, {
+                            angle: (item.angle + 15) % 360
+                          });
+                        }}
+                      >
+                        ↻
+                      </button>
+
+                      <button
+                        className="furniture-action delete-action"
+                        onPointerDown={e => e.stopPropagation()}
+                        onClick={e => {
+                          e.stopPropagation();
+                          removeItem(item.name);
+                        }}
+                      >
+                        ×
+                      </button>
+
+                      {["tl", "tr", "bl", "br"].map(c => (
+                        <button
+                          key={c}
+                          className={`resize-handle handle-${c}`}
+                          onPointerDown={e =>
+                            startAction(e, item, "resize", c)
+                          }
+                          aria-label={`Resize ${item.name} ${c}`}
+                        >
+                          ↔
+                        </button>
+                      ))}
+                    </>
+                  )}
                 </div>
               ))}
             </div>
           </div>
 
-          <p className="planner-tip">Select furniture to move, resize, rotate or delete it.</p>
+          <p className="planner-tip">
+            Select furniture to move, resize, rotate or delete it.
+          </p>
+
+          {placed
+            .filter(item => item.id === selected)
+            .map(item => (
+              <div className="dimension-editor" key={item.id}>
+                <h4>{item.name} Dimensions</h4>
+
+                <label>Length (ft)</label>
+
+                <input
+                  type="number"
+                  min="0.5"
+                  max={width}
+                  step="0.5"
+                  value={item.itemLength}
+                  onChange={e =>
+                    updateDimensions(
+                      item.id,
+                      "itemLength",
+                      e.target.value
+                    )
+                  }
+                />
+
+                <label>Breadth (ft)</label>
+
+                <input
+                  type="number"
+                  min="0.5"
+                  max={length}
+                  step="0.5"
+                  value={item.itemBreadth}
+                  onChange={e =>
+                    updateDimensions(
+                      item.id,
+                      "itemBreadth",
+                      e.target.value
+                    )
+                  }
+                />
+
+                <p>
+                  Current size: {item.itemLength} × {item.itemBreadth} ft
+                </p>
+              </div>
+            ))}
         </main>
 
         {/* RIGHT PANEL */}
         <aside className="right-panel furniture-collection">
           <h3>Furniture Collection</h3>
-          <p className="budget-label">Your budget: <strong>{budgetText}</strong></p>
+
+          <p className="budget-label">
+            Your budget: <strong>{budgetText}</strong>
+          </p>
 
           <label>Sort by Price</label>
+
           <select value={sort} onChange={e => setSort(e.target.value)}>
             <option value="low">Low to High</option>
             <option value="high">High to Low</option>
           </select>
 
-          <p className="item-count">{items.length} furniture items available</p>
+          <p className="item-count">
+            {items.length} furniture items available
+          </p>
 
           <div className="furniture-grid">
             {items.map(item => (
               <article className="furniture-card" key={item.name}>
                 <img src={item.image} alt={item.name} loading="lazy" />
+
                 <div className="furniture-card-content">
                   <h4>{item.name}</h4>
                   <p>{money(item.price)}</p>
-                  <button onClick={() => addItem(item)}>+ Add to Cart</button>
+
+                  <button onClick={() => addItem(item)}>
+                    + Add to Cart
+                  </button>
                 </div>
               </article>
             ))}
           </div>
 
-          {items.length === 0 && <p>No furniture available within this budget.</p>}
+          {items.length === 0 && (
+            <p>No furniture available within this budget.</p>
+          )}
 
           {/* TOTAL COST AND CART */}
           <div className="cost-card">
@@ -509,12 +788,15 @@ export default function RoomDesigner() {
             <h3>{money(wallCost)}</h3>
 
             <hr />
+
             <p><strong>Total Estimated Cost</strong></p>
             <h2>{money(total)}</h2>
 
             <div className="budget-progress">
               <div style={{
-                width: `${budget ? Math.min(total / budget * 100, 100) : 0}%`
+                width: `${
+                  budget ? Math.min(total / budget * 100, 100) : 0
+                }%`
               }} />
             </div>
 
@@ -527,28 +809,52 @@ export default function RoomDesigner() {
             </p>
 
             <h4>Your Cart</h4>
+
             {cart.length === 0 && <p>Your cart is empty.</p>}
 
             {cart.map(item => (
               <div className="cart-item cart-item-new" key={item.name}>
                 <img src={item.image} alt={item.name} />
+
                 <div className="cart-details">
                   <strong>{item.name}</strong>
                   <p>{money(item.price)}</p>
+
                   <div className="quantity-controls">
                     <button onClick={() => {
-                      if (item.qty === 1) removeItem(item.name);
-                      else setCart(old => old.map(f =>
-                        f.name === item.name ? { ...f, qty: f.qty - 1 } : f
-                      ));
-                    }}>−</button>
+                      if (item.qty === 1) {
+                        removeItem(item.name);
+                      } else {
+                        setCart(old => old.map(f =>
+                          f.name === item.name
+                            ? { ...f, qty: f.qty - 1 }
+                            : f
+                        ));
+                      }
+                    }}>
+                      −
+                    </button>
+
                     <span>{item.qty}</span>
-                    <button onClick={() => setCart(old => old.map(f =>
-                      f.name === item.name ? { ...f, qty: f.qty + 1 } : f
-                    ))}>+</button>
+
+                    <button onClick={() =>
+                      setCart(old => old.map(f =>
+                        f.name === item.name
+                          ? { ...f, qty: f.qty + 1 }
+                          : f
+                      ))
+                    }>
+                      +
+                    </button>
                   </div>
                 </div>
-                <button className="delete-button" onClick={() => removeItem(item.name)}>×</button>
+
+                <button
+                  className="delete-button"
+                  onClick={() => removeItem(item.name)}
+                >
+                  ×
+                </button>
               </div>
             ))}
           </div>
@@ -557,5 +863,3 @@ export default function RoomDesigner() {
     </div>
   );
 }
-
-

@@ -29,9 +29,7 @@
 }
 
 
-/* =========================
-   FEATURE CONTAINER
-========================= */
+/* FEATURE CONTAINER */
 
 .features-container {
   width: 100%;
@@ -44,9 +42,7 @@
 }
 
 
-/* =========================
-   FEATURE CARD
-========================= */
+/* FEATURE CARD */
 
 .feature-card {
   position: relative;
@@ -74,9 +70,7 @@
 }
 
 
-/* =========================
-   IMAGE OVERLAY
-========================= */
+/* IMAGE OVERLAY */
 
 .feature-overlay {
   position: absolute;
@@ -92,9 +86,7 @@
 }
 
 
-/* =========================
-   CONTENT
-========================= */
+/* CONTENT */
 
 .feature-content {
   position: relative;
@@ -125,9 +117,7 @@
 }
 
 
-/* =========================
-   PREMIUM LABEL
-========================= */
+/* PREMIUM LABEL */
 
 .premium-label {
   display: inline-block;
@@ -149,9 +139,7 @@
 }
 
 
-/* =========================
-   BUTTON
-========================= */
+/* BUTTON */
 
 .feature-content button {
   display: block;
@@ -179,9 +167,349 @@
 }
 
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* PREMIUM ACTION */
+
+.premium-action {
+  text-align: center;
+  margin-top: 55px;
+  padding-bottom: 20px;
+}
+
+.premium-action p {
+  margin-bottom: 18px;
+  font-size: 15px;
+  color: #666;
+}
+
+
+/* MAIN PREMIUM BUTTON */
+
+.main-premium-btn {
+  border: none;
+  padding: 15px 34px;
+  border-radius: 30px;
+
+  background: #222;
+  color: white;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.3s ease;
+
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.main-premium-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+}
+
+
+/* OPEN FEATURE BUTTON */
+
+.feature-open-btn {
+  width: 100%;
+  border: none;
+
+  padding: 13px 20px;
+
+  border-radius: 12px;
+
+  background: white;
+  color: #222;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  margin-top: 15px;
+
+  transition: all 0.3s ease;
+}
+
+.feature-open-btn:hover {
+  transform: translateY(-2px);
+}
+
+
+/* PREMIUM ACTIVE */
+
+.premium-active {
+  display: inline-block;
+
+  padding: 10px 20px;
+
+  border-radius: 25px;
+
+  background: #222;
+  color: white;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  margin-bottom: 10px;
+}
+
+
+/* =====================================
+   FLOATING AI ASSISTANT BUTTON
+===================================== */
+
+.floating-ai-btn {
+  position: fixed;
+
+  right: 25px;
+  bottom: 25px;
+
+  z-index: 1000;
+
+  border: none;
+  border-radius: 35px;
+
+  padding: 16px 25px;
+
+  background: linear-gradient(135deg, #222, #6d547b);
+
+  color: white;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.22);
+
+  transition: all 0.3s ease;
+}
+
+.floating-ai-btn:hover {
+  transform: translateY(-5px);
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+
+/* =====================================
+   AI ASSISTANT SIDE PANEL
+===================================== */
+
+.ai-assistant-container {
+  position: fixed;
+
+  top: 50%;
+  right: 25px;
+
+  transform: translateY(-50%);
+
+  width: 420px;
+  max-width: calc(100vw - 35px);
+
+  max-height: 82vh;
+
+  overflow-y: auto;
+
+  margin: 0;
+
+  padding: 35px 30px;
+
+  background: white;
+
+  border-radius: 22px;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.20);
+
+  z-index: 1001;
+
+  animation: aiSideFade 0.35s ease;
+}
+
+
+@keyframes aiSideFade {
+
+  from {
+    opacity: 0;
+    transform: translate(25px, -50%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+}
+
+
+/* CLOSE BUTTON */
+
+.ai-close-btn {
+  position: absolute;
+
+  top: 15px;
+  right: 15px;
+
+  border: none;
+
+  background: #f1f1f1;
+
+  width: 35px;
+  height: 35px;
+
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  font-size: 17px;
+
+  transition: 0.3s;
+}
+
+.ai-close-btn:hover {
+  background: #ddd;
+}
+
+
+/* HEADER */
+
+.ai-assistant-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.ai-main-icon {
+  font-size: 42px;
+}
+
+.ai-assistant-header h2 {
+  font-size: 25px;
+  margin: 12px 0;
+  color: #222;
+}
+
+.ai-assistant-header p {
+  color: #777;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+
+/* INPUT */
+
+.ai-input-area textarea {
+  width: 100%;
+
+  padding: 18px;
+
+  border: 1px solid #ddd;
+
+  border-radius: 12px;
+
+  resize: vertical;
+
+  font-family: inherit;
+
+  font-size: 14px;
+
+  outline: none;
+
+  box-sizing: border-box;
+}
+
+.ai-input-area textarea:focus {
+  border-color: #777;
+}
+
+
+/* GENERATE BUTTON */
+
+.ai-generate-btn {
+  width: 100%;
+
+  margin-top: 15px;
+
+  padding: 15px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background: #222;
+
+  color: white;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.ai-generate-btn:hover {
+  background: #444;
+  transform: translateY(-2px);
+}
+
+.ai-generate-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* RESPONSE */
+
+.ai-response {
+  margin-top: 25px;
+
+  padding: 20px;
+
+  background: #f8f6f2;
+
+  border-radius: 15px;
+}
+
+.ai-response h3 {
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 17px;
+}
+
+.ai-response-text {
+  white-space: pre-wrap;
+
+  line-height: 1.8;
+
+  font-size: 14px;
+
+  color: #555;
+}
+
+
+/* ERROR */
+
+.ai-error {
+  margin-top: 20px;
+
+  padding: 15px;
+
+  background: #fff0f0;
+
+  color: #c0392b;
+
+  border-radius: 10px;
+
+  font-size: 14px;
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
 
 @media (max-width: 900px) {
 
@@ -195,97 +523,31 @@
   }
 
 }
-/* =====================================
-   PREMIUM ACTION
-===================================== */
-
-.premium-action {
-    text-align: center;
-    margin-top: 55px;
-    padding-bottom: 20px;
-}
-
-.premium-action p {
-    margin-bottom: 18px;
-    font-size: 15px;
-    color: #666;
-}
 
 
-/* =====================================
-   MAIN PREMIUM BUTTON
-===================================== */
+@media (max-width: 600px) {
 
-.main-premium-btn {
-    border: none;
-    padding: 15px 34px;
-    border-radius: 30px;
+  .ai-assistant-container {
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-width: none;
 
-    background: #222;
-    color: white;
+    padding: 30px 18px;
 
-    font-size: 15px;
-    font-weight: 600;
+    max-height: 78vh;
+  }
 
-    cursor: pointer;
+  .ai-assistant-header h2 {
+    font-size: 22px;
+  }
 
-    transition: all 0.3s ease;
+  .floating-ai-btn {
+    right: 15px;
+    bottom: 18px;
 
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-
-.main-premium-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
-}
-
-
-/* =====================================
-   OPEN FEATURE BUTTON
-===================================== */
-
-.feature-open-btn {
-    width: 100%;
-    border: none;
-
-    padding: 13px 20px;
-
-    border-radius: 12px;
-
-    background: white;
-    color: #222;
+    padding: 14px 20px;
 
     font-size: 14px;
-    font-weight: 600;
+  }
 
-    cursor: pointer;
-
-    margin-top: 15px;
-
-    transition: all 0.3s ease;
-}
-
-.feature-open-btn:hover {
-    transform: translateY(-2px);
-}
-
-
-/* =====================================
-   PREMIUM ACTIVE
-===================================== */
-
-.premium-active {
-    display: inline-block;
-
-    padding: 10px 20px;
-
-    border-radius: 25px;
-
-    background: #222;
-    color: white;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    margin-bottom: 10px;
 }

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
+
 import {
   BrowserRouter as Router,
   Routes,
   Route,
-  useLocation,
-  Navigate
+  useLocation
 } from "react-router-dom";
+
+// Components
 
 import Navbar from "./Components/Navbar/Navbar";
 
@@ -24,14 +26,26 @@ import Preferences from "./Components/Preferences/Preferences";
 
 import RoomDesigner from "./Components/RoomDesigner/RoomDesigner";
 import RoomSetup from "./Components/RoomSetup/RoomSetup";
+
 import About from "./Components/About/About";
 import Contact from "./Components/Contact/Contact";
 import Explore from "./Components/Explore/Explore";
+
+
+// Authentication
+
+import Login from "./Components/Auth/Login";
+import Signup from "./Components/Auth/Signup";
+import ProtectedRoute from "./Components/Auth/ProtectedRoute";
+
+import { AuthProvider, useAuth } from "./AuthContext";
+
+// Context
+
 import { PreferencesProvider } from "./PreferencesContext";
 
 
 // HOME PAGE
-
 
 function HomePage() {
   return (
@@ -44,226 +58,243 @@ function HomePage() {
 
       <RoomCategories />
 
-      {/* CTA ONLY ON HOME */}
       <CTASection />
     </>
   );
 }
 
 
-
 // APP LAYOUT
-
 
 function AppLayout() {
 
   const location = useLocation();
 
-  // Controls Premium popup
+  // Authentication context
+ const { currentUser, upgradePremium } = useAuth();
+ 
+  // Premium popup state
   const [showPremium, setShowPremium] = useState(false);
 
+  // Authentication pages
+  const isAuthPage =
+    location.pathname === "/login" ||
+    location.pathname === "/signup";
 
-  
-  // ROOM DESIGNER CHECK
-  
-
+  // Room Designer page
   const isDesignerPage =
     location.pathname === "/room-designer";
 
 
-  
   // AUTOMATIC PREMIUM POPUP
-  // ONLY ON HOME PAGE
+
  
-  useEffect(() => {
+useEffect(() => {
 
-    // Do not show automatic popup
-    // on any other page
-    if (location.pathname !== "/") {
-      return;
-    }
+  // Check whether user is logged in
+  if (!currentUser) {
+    setShowPremium(false);
+    return;
+  }
 
+  // Only show popup on homepage
+  if (location.pathname !== "/") {
+    setShowPremium(false);
+    return;
+  }
 
-    // Check if user already has Premium
-    const isPremium =
-      localStorage.getItem("isPremium") === "true";
+  // Don't show popup to Premium users
+  if (currentUser.isPremium) {
+    setShowPremium(false);
+    return;
+  }
 
+  // Check whether popup was already shown
+  const popupShown = sessionStorage.getItem(
+    `premiumPopupShown_${currentUser.id}`
+  );
 
-    // Don't show popup for Premium users
-    if (isPremium) {
-      return;
-    }
+  if (popupShown) {
+    return;
+  }
 
+  // Show popup after 5 seconds
+  const timer = setTimeout(() => {
 
-    // Show popup after 5 seconds
-    const timer = setTimeout(() => {
-      setShowPremium(true);
-    }, 5000);
-
-
-    // Cleanup timer
-    return () => clearTimeout(timer);
-
-  }, [location.pathname]);
-
-
-  
-  // OPEN PREMIUM POPUP
-
-
-  const openPremium = () => {
     setShowPremium(true);
-  };
 
+    sessionStorage.setItem(
+      `premiumPopupShown_${currentUser.id}`,
+      "true"
+    );
+
+  }, 5000);
+
+  return () => clearTimeout(timer);
+
+}, [location.pathname, currentUser]);
+    
 
 
   // CLOSE PREMIUM POPUP
-  
 
   const closePremium = () => {
     setShowPremium(false);
   };
 
 
+  // UPGRADE TO PREMIUM
+
+  const handleUpgrade = () => {
+
+    upgradePremium();
+
+    setShowPremium(false);
+
+    alert("🎉 Welcome to Nestora Premium!");
+
+  };
+
+
+  // PROTECTED ROUTES
+
+  const protect = (page) => (
+    <ProtectedRoute>{page}</ProtectedRoute>
+  );
+
+
   return (
     <>
 
-      {/* 
-          NAVBAR
-          Hidden only on Room Designer
-       */}
+      {/* NAVBAR */}
 
-      {!isDesignerPage && <Navbar />}
+      {!isDesignerPage && !isAuthPage && <Navbar />}
 
 
-      {/* 
-          PAGE ROUTES
-      */}
+      {/* PAGE ROUTES */}
 
       <Routes>
 
-        {/*
-            HOME
-     */}
+        <Route path="/login" element={<Login />} />
+
+        <Route path="/signup" element={<Signup />} />
+
+
+        {/* HOME */}
 
         <Route
           path="/"
-          element={<HomePage />}
+          element={protect(<HomePage />)}
         />
 
 
-        {/* 
-            GALLERY
-         */}
+        {/* GALLERY */}
 
         <Route
           path="/gallery"
-          element={<Gallery />}
+          element={protect(<Gallery />)}
         />
 
 
-        {/* 
-            PREFERENCES
-        */}
+        {/* PREFERENCES */}
 
         <Route
           path="/preferences"
-          element={<Preferences />}
+          element={protect(<Preferences />)}
         />
 
 
-        {/* 
-            ROOM DESIGNER
-        */}
+        {/* ROOM DESIGNER */}
 
         <Route
           path="/room-designer"
-          element={<RoomDesigner />}
+          element={protect(<RoomDesigner />)}
         />
+  
 
 
-        {/* 
-            ROOM SETUP
-         */}
+        {/* ROOM SETUP */}
 
         <Route
           path="/room-setup"
-          element={<RoomSetup />}
+          element={protect(<RoomSetup />)}
         />
 
 
-        {/* 
-            ABOUT
-         */}
+        {/* ABOUT */}
 
         <Route
           path="/about"
-          element={<About />}
+          element={protect(<About />)}
         />
 
 
-        {/*
-            CONTACT
-        */}
+        {/* CONTACT */}
 
         <Route
           path="/contact"
-          element={<Contact />}
+          element={protect(<Contact />)}
         />
 
 
-        {/*
-            FEATURES
-        */}
+        {/* FEATURES */}
 
         <Route
-  path="/features"
-  element={<Features />}
-/>
-<Route path="/explore/:roomName" element={<Explore/>}/>
-        
+          path="/features"
+          element={protect(<Features />)}
+        />
+
+
+        {/* EXPLORE */}
+
+        <Route
+          path="/explore/:roomName"
+          element={protect(<Explore />)}
+        />
 
       </Routes>
 
 
-      {/* 
-          FOOTER
-          Hidden only on Room Designer
-      */}
+      {/* FOOTER */}
 
-      {!isDesignerPage && <Footer />}
+      {!isDesignerPage && !isAuthPage && <Footer />}
 
 
-      {/* 
-          PREMIUM POPUP
-       */}
+      {/* PREMIUM POPUP */}
 
       <Premiumpage
-        isVisible={showPremium}
-        onClose={closePremium}
-      />
+  isVisible={showPremium}
+  onClose={closePremium}
+  onUpgrade={handleUpgrade}
+/>
 
     </>
   );
 }
 
 
-
-// APP
-
+// MAIN APP
 
 function App() {
 
   return (
-    <PreferencesProvider>
-    <Router>
 
-      <AppLayout />
+    <AuthProvider>
 
-    </Router>
-    </PreferencesProvider>
+      <PreferencesProvider>
+
+        <Router>
+
+          <AppLayout />
+
+        </Router>
+
+      </PreferencesProvider>
+
+    </AuthProvider>
+
   );
-}
 
+}
 
 export default App;
